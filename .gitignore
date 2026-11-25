@@ -150,3 +150,7 @@ vite.config.ts.timestamp-*
 
 # VS Code directories
 .vscode
+# Python
+__pycache__/
+*.py[cod]
+.venv/
