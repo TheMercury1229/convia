@@ -6,15 +6,36 @@ import { useSearchParams } from "next/navigation";
 import { Check, ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useOrgBilling, useInvalidateBilling } from "@/hooks/use-billing";
 
-export default function BillingSuccessPage() {
+function BillingSuccessSkeleton() {
+  return (
+    <div className="w-full max-w-md mx-auto py-16 px-4">
+      <Card className="border-border/70 shadow-sm text-center">
+        <CardContent className="pt-8 pb-7 px-6 space-y-5">
+          <Skeleton className="mx-auto size-11 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-48 mx-auto rounded-md" />
+            <Skeleton className="h-4 w-64 mx-auto rounded-md" />
+          </div>
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <div className="pt-2 flex flex-col sm:flex-row items-center gap-2">
+            <Skeleton className="h-9 w-full rounded-md" />
+            <Skeleton className="h-9 w-full rounded-md" />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function BillingSuccessContent() {
   const searchParams = useSearchParams();
   const subscriptionId = searchParams.get("subscription_id");
   const paymentId = searchParams.get("payment_id");
   const checkoutId = searchParams.get("checkout_id");
 
-  // Dodo Payments automatically appends `subscription_id` (or `payment_id`) upon redirect
   const displayId =
     subscriptionId ||
     paymentId ||
@@ -84,5 +105,13 @@ export default function BillingSuccessPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function BillingSuccessPage() {
+  return (
+    <React.Suspense fallback={<BillingSuccessSkeleton />}>
+      <BillingSuccessContent />
+    </React.Suspense>
   );
 }
