@@ -4,8 +4,23 @@ import { organizationClient } from "better-auth/client/plugins";
 import { dodopaymentsClient } from "@dodopayments/better-auth/client";
 import { ac, owner, editor, viewer } from "./permissions";
 
+function getAuthBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  if (process.env.NEXT_PUBLIC_APP_URL) {
+    return process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:3000";
+}
+
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_BACKEND_URL || process.env.BACKEND_URL || "http://localhost:5000",
+  // Route auth requests through the same-origin Next.js /api/auth/* proxy
+  // so session cookies are issued as first-party cookies on the frontend domain.
+  baseURL: getAuthBaseUrl(),
   plugins: [
     organizationClient({
       /**

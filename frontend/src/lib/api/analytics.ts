@@ -91,8 +91,8 @@ interface ApiEnvelope<T> {
 // Client Tracking Utilities (Public / Respondent)
 // ---------------------------------------------------------------------------
 
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:5000";
+// Empty prefix routes analytics beacons through the same-origin Next.js /api/* proxy
+const BACKEND_URL = "";
 
 /**
  * Returns a stable UUID sessionId stored in sessionStorage for the given form.

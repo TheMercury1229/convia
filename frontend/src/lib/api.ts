@@ -13,12 +13,11 @@ export class ApiClientError extends Error {
 }
 
 /**
- * Pre-configured Axios instance that points to the backend.
- * Credentials (cookies / session) are always sent so that
- * better-auth session cookies are forwarded automatically.
+ * Pre-configured Axios instance that calls the same-origin Next.js /api proxy,
+ * which forwards requests and session cookies to the backend server-side.
  */
 export const api = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:5000"}/api`,
+  baseURL: "/api",
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",

@@ -9,7 +9,8 @@
  *   Error:  data: {"error": "...", "done": true}
  */
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:5000";
+// Empty prefix routes SSE requests through the same-origin Next.js /api/* proxy
+const BACKEND_URL = "";
 
 export { BACKEND_URL };
 
