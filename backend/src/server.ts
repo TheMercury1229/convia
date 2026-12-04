@@ -7,12 +7,14 @@ import aiRouter from "./modules/ai/ai.router";
 import billingRouter from "./modules/billing/billing.router";
 import cors from "cors";
 import ENV_CONFIG from "./config/env.config";
+import { getCorsOrigins } from "./lib/origins";
 const app = express();
 
 // CORS configuration
-if (ENV_CONFIG.CLIENT_URL) {
+const corsOrigins = getCorsOrigins();
+if (corsOrigins.length > 0) {
   app.use(cors({
-    origin: ENV_CONFIG.CLIENT_URL,
+    origin: corsOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],

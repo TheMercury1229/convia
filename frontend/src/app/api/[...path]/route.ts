@@ -7,18 +7,21 @@ type RouteContext = {
   params: Promise<{ path: string[] }>;
 };
 
-const HOP_BY_HOP_REQUEST_HEADERS = new Set([
-  "host",
-  "connection",
-  "keep-alive",
-  "proxy-authenticate",
-  "proxy-authorization",
-  "te",
-  "trailers",
-  "transfer-encoding",
-  "upgrade",
-  "content-length",
-  "accept-encoding",
+const ALLOWED_REQUEST_HEADERS = new Set([
+  "accept",
+  "accept-language",
+  "authorization",
+  "content-type",
+  "cookie",
+  "origin",
+  "referer",
+  "user-agent",
+  "webhook-id",
+  "webhook-signature",
+  "webhook-timestamp",
+  "svix-id",
+  "svix-signature",
+  "svix-timestamp",
 ]);
 
 const STRIPPED_RESPONSE_HEADERS = new Set([
@@ -41,19 +44,14 @@ function getBackendBaseUrl(): string {
 function buildForwardHeaders(request: NextRequest): Headers {
   const headers = new Headers();
 
+  // Only forward safe application/auth headers so CDN/platform headers
+  // (e.g. cf-*, cdn-loop, x-vercel-*, x-forwarded-host) do not trigger
+  // upstream WAF/proxy 403 rejections.
   request.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_REQUEST_HEADERS.has(key.toLowerCase())) {
+    if (ALLOWED_REQUEST_HEADERS.has(key.toLowerCase())) {
       headers.set(key, value);
     }
   });
-
-  const incomingHost = request.headers.get("host");
-  if (incomingHost && !headers.has("x-forwarded-host")) {
-    headers.set("x-forwarded-host", incomingHost);
-  }
-  if (!headers.has("x-forwarded-proto")) {
-    headers.set("x-forwarded-proto", request.nextUrl.protocol.replace(":", ""));
-  }
 
   return headers;
 }

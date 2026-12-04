@@ -10,6 +10,7 @@ const ENV_CONFIG = {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   CLIENT_URL: process.env.CLIENT_URL,
+  TRUSTED_ORIGINS: process.env.TRUSTED_ORIGINS,
   BREVO_API_KEY: process.env.BREVO_API_KEY,
   BREVO_SENDER_EMAIL: process.env.BREVO_SENDER_EMAIL || "notifications@convia.app",
   BREVO_SENDER_NAME: process.env.BREVO_SENDER_NAME || "Convia",

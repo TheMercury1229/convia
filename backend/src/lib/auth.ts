@@ -5,6 +5,7 @@ import { organization } from "better-auth/plugins";
 import { ac, owner, editor, viewer } from "./permissions";
 import * as schema from "../db/schema/index";
 import ENV_CONFIG from "../config/env.config";
+import { getAuthTrustedOrigins, normalizeOrigin } from "./origins";
 import { sendInvitationEmail } from "./email";
 import { dodopayments, checkout, portal, webhooks } from "@dodopayments/better-auth";
 import DodoPayments from "dodopayments";
@@ -19,8 +20,16 @@ export const dodoPayments = new DodoPayments({
   environment: ENV_CONFIG.NODE_ENV === "production" ? "live_mode" : "test_mode",
 });
 
+const normalizedAuthBaseUrl = ENV_CONFIG.BETTER_AUTH_URL
+  ? ENV_CONFIG.BETTER_AUTH_URL.replace(/\/+$/, "")
+  : undefined;
+
+const primaryClientOrigin =
+  (ENV_CONFIG.CLIENT_URL ? normalizeOrigin(ENV_CONFIG.CLIENT_URL.split(",")[0] ?? "") : null) ||
+  "http://localhost:3000";
+
 export const auth = betterAuth({
-  baseURL: ENV_CONFIG.BETTER_AUTH_URL,
+  baseURL: normalizedAuthBaseUrl,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: schema,
@@ -34,7 +43,10 @@ export const auth = betterAuth({
       clientSecret: ENV_CONFIG.GOOGLE_CLIENT_SECRET!,
     },
   },
-  trustedOrigins: [ENV_CONFIG.CLIENT_URL!],
+  trustedOrigins: getAuthTrustedOrigins(),
+  advanced: {
+    trustedProxyHeaders: true,
+  },
   user: {
     deleteUser: {
       enabled: true,
@@ -143,7 +155,7 @@ export const auth = betterAuth({
             { productId: ENV_CONFIG.DODO_PRODUCT_BUILDER!, slug: "builder" },
             { productId: ENV_CONFIG.DODO_PRODUCT_PRO!, slug: "pro" },
           ],
-          successUrl: `${ENV_CONFIG.CLIENT_URL}/billing/success`,
+          successUrl: `${primaryClientOrigin}/billing/success`,
           authenticatedUsersOnly: true,
         }),
         portal(),
