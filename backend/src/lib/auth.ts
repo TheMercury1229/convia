@@ -17,7 +17,7 @@ import { member } from "../db/schema/auth-schema";
 
 export const dodoPayments = new DodoPayments({
   bearerToken: ENV_CONFIG.DODO_PAYMENTS_API_KEY!,
-  environment: ENV_CONFIG.NODE_ENV === "production" ? "live_mode" : "test_mode",
+  environment: "test_mode",
 });
 
 const normalizedAuthBaseUrl = ENV_CONFIG.BETTER_AUTH_URL
