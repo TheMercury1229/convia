@@ -18,7 +18,7 @@ if not GROQ_API_KEY:
         "GROQ_API_KEY is not set. Add it to your .env file before starting the server."
     )
 
-GROQ_MODEL_NAME="openai/gpt-oss-20b"
+GROQ_MODEL_NAME="openai/gpt-oss-120b"
 llm = ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL_NAME)
 
 GOOGLE_API_KEY=os.environ.get('GOOGLE_API_KEY')
